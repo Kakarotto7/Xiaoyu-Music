@@ -7,6 +7,9 @@ on:
       - 'mobile/xiaoyu-android-src.zip'
       - '.github/workflows/build-apk.yml'
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -29,12 +32,17 @@ jobs:
       - name: Build Android APK
         working-directory: build-android/android
         run: gradle assembleRelease --no-daemon
-      - name: Prepare Named APK
+      - name: Prepare Named Public APK
         run: |
           mkdir -p dist-apk
-          cp build-android/android/app/build/outputs/apk/release/app-release.apk dist-apk/XiaoyuMusic_v1.0_Android.apk
+          cp build-android/android/app/build/outputs/apk/release/app-release.apk dist-apk/XiaoyuMusic_v1.0_Android_Public.apk
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: XiaoyuMusic_v1.0_Android
-          path: dist-apk/XiaoyuMusic_v1.0_Android.apk
+          name: XiaoyuMusic_v1.0_Android_Public
+          path: dist-apk/XiaoyuMusic_v1.0_Android_Public.apk
+      - name: Attach Public APK to v1.0.0 Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload v1.0.0 dist-apk/XiaoyuMusic_v1.0_Android_Public.apk --clobber

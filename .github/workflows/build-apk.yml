@@ -1,0 +1,40 @@
+name: Build Xiaoyu Music Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'mobile/xiaoyu-android-src.zip'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Unpack Android Source
+        run: |
+          mkdir -p build-android
+          unzip -q mobile/xiaoyu-android-src.zip -d build-android
+          mkdir -p build-android/android/app/src/main/assets/www
+          cp -r build-android/www/* build-android/android/app/src/main/assets/www/
+      - name: Build Android APK
+        working-directory: build-android/android
+        run: gradle assembleRelease --no-daemon
+      - name: Prepare Named APK
+        run: |
+          mkdir -p dist-apk
+          cp build-android/android/app/build/outputs/apk/release/app-release.apk dist-apk/XiaoyuMusic_v1.0_Android.apk
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: XiaoyuMusic_v1.0_Android
+          path: dist-apk/XiaoyuMusic_v1.0_Android.apk
